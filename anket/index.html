@@ -140,6 +140,14 @@ footer{margin-top:18px;color:var(--ink3);font-size:12.5px;text-align:center}
 <script>
 const $=i=>document.getElementById(i);
 const TO="88097227", MAIL="puujee88097227@gmail.com";
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbymvJcOvnWW5SIHym7_kc3yg_jYFtgPZxIRGXuUYvfxTSW2D7Wu5st6ip-zTjWGQAHH/exec";
+function toB64(file){return new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(",")[1]);fr.readAsDataURL(file)})}
+async function sendToSheet(){
+  const fields={}; for(const el of $("f").querySelectorAll("[data-k]")){const v=el.value.trim(); if(v) fields[el.dataset.k]=v}
+  const photo=PHOTO?{b64:await toB64(PHOTO),type:PHOTO.type||"image/jpeg"}:null;
+  try{ await fetch(SHEET_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({id:ID,fields,photo})}); return true }
+  catch(e){ return false }
+}
 const NAMES={1:"Азбаяр",2:"Намука",3:"Moogii",4:"Эрдэнэдаваа",5:"Bayraa",6:"Б.Отгонбаатар (Отгоо)",7:"Нямбаяр (Loglog)",8:"Төөгий",9:"Ууганцэцэг",10:"Барсбаяр",11:"Хангай",12:"Д.Наранбаатар (Наба)",13:"Давааням (Даавка)",14:"Дандар",15:"Баторгил (Оргил)",16:"Т/Отгоо"};
 let ID="", PHOTO=null, TXT="", SUBJ="";
 $("photo").addEventListener("change",e=>{const f=e.target.files&&e.target.files[0]; if(!f)return; PHOTO=f;
@@ -180,6 +188,7 @@ $("f").addEventListener("submit",e=>{
   lines.push("Илгээсэн: "+new Date().toLocaleString("mn-MN"));
   TXT=lines.join("\n"); $("out").value=TXT;
   SUBJ="АНКЕТ "+ID+" "+$("f").querySelector('[data-k="Овог нэр"]').value.trim();
+  sendToSheet().then(ok=>{ $("out").value = (ok?"✅ Төв санд хадгалагдлаа.\n\n":"⚠ Төв сан руу явсангүй — Gmail-ээр илгээнэ үү.\n\n")+TXT; });
   $("f").hidden=true; $("done").hidden=false; window.scrollTo(0,0);});
 $("gm").addEventListener("click",async()=>{
   const files=PHOTO?[new File([PHOTO],ID+"_zurag.jpg",{type:PHOTO.type||"image/jpeg"})]:[];
